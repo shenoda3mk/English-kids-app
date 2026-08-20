@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English For Kids</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">English Primary 1</div>
+    <div class="nav-links">
+      <button class="nav-btn active" onclick="switchTab('lessonTab')">Lesson</button>
+      <button class="nav-btn" onclick="switchTab('homeworkTab')">Homework</button>
+      <button class="nav-btn" onclick="switchTab('leaderboardTab')">Scores</button>
+      <button class="nav-btn teacher-btn" onclick="switchTab('teacherLoginTab')">Teacher</button>
+    </div>
+  </nav>
+
+  <div class="main-container">
+
+    <section id="lessonTab" class="tab-content active-content">
+      <div class="card">
+        <h2 id="lesson-title">Unit 1: Hello!</h2>
+        <div class="video-container">
+          <iframe id="lesson-video" src="https://www.youtube.com/embed/tgbNymZ7vqY" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <h3>Vocabulary</h3>
+        <div class="words-grid" id="words-container">
+          <div class="word-card">
+            <h4>Apple</h4>
+            <p>تفاحة</p>
+          </div>
+          <div class="word-card">
+            <h4>Book</h4>
+            <p>كتاب</p>
+          </div>
+          <div class="word-card">
+            <h4>Cat</h4>
+            <p>قطة</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="homeworkTab" class="tab-content">
+      <div class="card">
+        <h2>Homework Time</h2>
+        <div class="form-group">
+          <input type="text" id="student-name" placeholder="Enter Your Name">
+        </div>
+        <div id="quiz-list">
+          <div class="quiz-item">
+            <p class="q-title">1. What is the Arabic word for "Cat"?</p>
+            <label class="option-item"><input type="radio" name="q0" value="تفاحة"> تفاحة</label>
+            <label class="option-item"><input type="radio" name="q0" value="قطة"> قطة</label>
+            <label class="option-item"><input type="radio" name="q0" value="كتاب"> كتاب</label>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="submitHomework()">Submit Homework</button>
+        <p id="score-result" class="result-text"></p>
+      </div>
+    </section>
+
+    <section id="leaderboardTab" class="tab-content">
+      <div class="card">
+        <h2>Leaderboard</h2>
+        <table class="scores-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Student Name</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body">
+            <tr>
+              <td>1</td>
+              <td>Ahmed</td>
+              <td>100 / 100</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>Sara</td>
+              <td>90 / 100</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="teacherLoginTab" class="tab-content">
+      <div class="card">
+        <h2>Teacher Access</h2>
+        <div class="form-group">
+          <input type="password" id="teacherPass" placeholder="Enter Teacher Password">
+        </div>
+        <button class="btn btn-warning" onclick="checkTeacher()">Login</button>
+        <p id="login-error" class="error-msg"></p>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active-content'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active-content');
+      
+      const btnIndex = ['lessonTab', 'homeworkTab', 'leaderboardTab', 'teacherLoginTab'].indexOf(tabId);
+      if (btnIndex !== -1) {
+        document.querySelectorAll('.nav-btn')[btnIndex].classList.add('active');
+      }
+    }
+
+    function loadSavedLesson() {
+      const savedTitle = localStorage.getItem('lessonTitle');
+      const savedUrl = localStorage.getItem('lessonVideoUrl');
+
+      if (savedTitle) {
+        document.getElementById('lesson-title').innerText = savedTitle;
+      }
+      if (savedUrl) {
+        let videoId = '';
+        if (savedUrl.includes('v=')) {
+          videoId = savedUrl.split('v=')[1].split('&')[0];
+        } else if (savedUrl.includes('youtu.be/')) {
+          videoId = savedUrl.split('youtu.be/')[1].split('?')[0];
+        } else if (savedUrl.includes('embed/')) {
+          videoId = savedUrl.split('embed/')[1].split('?')[0];
+        }
+
+        if (videoId) {
+          document.getElementById('lesson-video').src = 'https://www.youtube.com/embed/' + videoId;
+        } else {
+          document.getElementById('lesson-video').src = savedUrl;
+        }
+      }
+    }
+
+    function submitHomework() {
+      const name = document.getElementById('student-name').value.trim();
+      if (!name) {
+        alert('Please write your name first');
+        return;
+      }
+      
+      const selectedOption = document.querySelector('input[name="q0"]:checked');
+      if (!selectedOption) {
+        alert('Please answer the question');
+        return;
+      }
+
+      let score = 0;
+      if (selectedOption.value === 'قطة') {
+        score = 100;
+      }
+
+      document.getElementById('score-result').innerText = 'Great job ' + name + '! Your Score: ' + score + ' / 100';
+
+      let scores = JSON.parse(localStorage.getItem('englishScores')) || [];
+      scores.push({ name: name, score: score });
+      scores.sort((a, b) => b.score - a.score);
+      localStorage.setItem('englishScores', JSON.stringify(scores));
+
+      updateLeaderboard();
+    }
+
+    function updateLeaderboard() {
+      const scores = JSON.parse(localStorage.getItem('englishScores')) || [
+        { name: 'Ahmed', score: 100 },
+        { name: 'Sara', score: 90 }
+      ];
+      
+      const tbody = document.getElementById('leaderboard-body');
+      tbody.innerHTML = '';
+
+      scores.forEach((item, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = '<td>' + (index + 1) + '</td><td>' + item.name + '</td><td>' + item.score + ' / 100</td>';
+        tbody.appendChild(row);
+      });
+    }
+
+    function checkTeacher() {
+      const pass = document.getElementById('teacherPass').value;
+      if (pass === '1234') {
+        window.location.href = 'teacher.html';
+      } else {
+        document.getElementById('login-error').innerText = 'Wrong Password';
+      }
+    }
+
+    loadSavedLesson();
+    updateLeaderboard();
+  </script>
+</body>
+</html>

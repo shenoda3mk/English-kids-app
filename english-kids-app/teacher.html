@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <title>Teacher Control Panel</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="main-container">
+    <div class="card">
+      <h2>Teacher Dashboard</h2>
+      
+      <div class="form-group">
+        <label>Lesson Title</label>
+        <input type="text" id="lesson-title-input" placeholder="Unit 2: Family">
+      </div>
+
+      <div class="form-group">
+        <label>YouTube Embed Link</label>
+        <input type="text" id="video-url-input" placeholder="https://www.youtube.com/embed/...">
+      </div>
+
+      <button class="btn btn-primary" onclick="saveLesson()">Save Lesson</button>
+      
+      <br><br>
+      <a href="index.html" style="text-decoration: none;">
+        <button class="btn btn-warning">Back to Main Site</button>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    function loadExistingData() {
+      const savedTitle = localStorage.getItem('lessonTitle');
+      const savedUrl = localStorage.getItem('lessonVideoUrl');
+
+      if (savedTitle) {
+        document.getElementById('lesson-title-input').value = savedTitle;
+      }
+      if (savedUrl) {
+        document.getElementById('video-url-input').value = savedUrl;
+      }
+    }
+
+    function saveLesson() {
+      const title = document.getElementById('lesson-title-input').value.trim();
+      const url = document.getElementById('video-url-input').value.trim();
+
+      if (title) localStorage.setItem('lessonTitle', title);
+      if (url) localStorage.setItem('lessonVideoUrl', url);
+
+      alert('Lesson Updated Successfully');
+    }
+
+    loadExistingData();
+  </script>
+</body>
+</html>
